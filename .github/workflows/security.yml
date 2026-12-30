@@ -58,3 +58,59 @@ jobs:
         with:
           category: "/language:${{ matrix.language }}"
           wait-for-processing: true
+
+  open-alerts:
+    name: Check for open alerts
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: codeql
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # No checkout or third-party code in the job that reads private alerts.
+    permissions:
+      security-events: read
+      vulnerability-alerts: read
+    steps:
+      - name: Check code scanning and Dependabot without logging alert details
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          code=$(gh api "$repo/code-scanning/alerts?ref=refs%2Fheads%2Fmain&state=open&per_page=1" --jq 'length')
+          deps=$(gh api "$repo/dependabot/alerts?state=open&per_page=1" --jq 'length')
+          if [[ "$code" != 0 || "$deps" != 0 ]]; then
+            echo "::error::Open alerts found. Review Security and quality on the repository."
+            echo "[Review alerts]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/security)" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo 'No open code scanning or Dependabot alerts on main.' >> "$GITHUB_STEP_SUMMARY"
+
+  go-vulnerabilities:
+    name: Go vulnerability check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - name: Check the browser build against the Go vulnerability database
+        run: |
+          GOBIN="$RUNNER_TEMP" go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          GOOS=js GOARCH=wasm "$RUNNER_TEMP/govulncheck" ./...
+
+  dependency-review:
+    name: Review dependency changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: moderate
