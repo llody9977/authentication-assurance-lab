@@ -1,0 +1,11 @@
+# Browser assets built using the same Go toolchain
+/web/lab.wasm
+/web/wasm_exec.js
+/web/go-LICENSE.txt
+
+# Local settings and test output
+*.test
+coverage.out
+.env
+.env.*
+!.env.example

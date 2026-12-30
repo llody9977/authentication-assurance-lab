@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102f44">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; img-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="description" content="Compare passwords, authenticator apps, passkeys and security keys. Explore factors, phishing resistance and possible NIST Authentication Assurance Levels for one sign-in.">
+  <title>Authentication Assurance Lab</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./wasm_exec.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#methods">Skip to sign-in methods</a>
+  <header id="top">
+    <nav class="shell" aria-label="Lab navigation">
+      <a href="#top" class="brand"><img src="./mark.svg" width="38" height="38" alt=""><span>Authentication Assurance <b>Lab</b></span></a>
+      <div class="nav-links">
+        <a href="#guide">AAL guide</a>
+        <a class="source" href="https://pages.nist.gov/800-63-4/sp800-63b.html" target="_blank" rel="noopener noreferrer">NIST SP 800-63B-4 <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M4 4h8v8"/></svg></a>
+      </div>
+    </nav>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="heading">
+      <h1 id="heading">How strong is this sign-in?</h1>
+      <p>Choose the checks required together for one sign-in. See which factors they prove and the highest NIST Authentication Assurance Level (AAL) they could support.</p>
+    </section>
+    <noscript><p class="notice">This interactive model needs JavaScript and WebAssembly. The AAL guide below is available without either.</p></noscript>
+    <div id="loading" class="notice" role="status" hidden>Loading the local Go model…</div>
+    <div id="problem" class="notice error" role="alert" hidden>
+      <strong>Couldn’t load the assurance model.</strong> Open the hosted page in a browser that supports WebAssembly. If you are running locally, serve the web folder over HTTP on localhost. <a href="./">Try again</a>
+    </div>
+    <div id="lab" hidden>
+      <div id="examples" class="examples" role="group" aria-label="Load a sign-in example">
+        <span>Try an example</span>
+      </div>
+      <div id="announce" role="status" class="sr-only"></div>
+      <div class="workspace">
+        <section class="catalogue" id="methods" aria-labelledby="method-heading">
+          <div class="tools">
+            <div class="tool-title">
+              <h2 id="method-heading">Sign-in methods</h2>
+              <span id="count"></span>
+            </div>
+            <div class="actions">
+              <label for="filter" class="sr-only">Filter methods</label>
+              <select id="filter">
+                <option value="all">All methods</option>
+                <option value="selected">Selected only</option>
+              </select>
+              <button type="button" id="clear" class="plain">Clear all</button>
+            </div>
+          </div>
+          <div id="groups"></div>
+          <p id="no-methods" class="notice" hidden>No methods selected. <button class="plain" type="button" id="show-all">Show all methods</button></p>
+        </section>
+        <aside class="outcome" aria-label="Possible assurance" id="outcome">
+          <div class="summary">
+            <div class="score">
+              <span class="kicker">Possible assurance</span>
+              <div class="level-line"><strong id="level"></strong><span id="confidence"></span></div>
+            </div>
+            <svg class="emblem" viewBox="0 0 164 136" aria-hidden="true" fill="none">
+              <g stroke="currentColor" stroke-width="1.2" opacity=".32">
+                <path d="M79 0 137 24v42c0 28-25 57-58 70-35-13-58-42-58-70V24Z"/>
+                <path d="M79 10 128 30v36c0 25-21 49-49 60-29-11-49-35-49-60V30Z"/>
+                <path d="M79-20 154 10v56c0 37-31 76-75 92-44-16-75-55-75-92V10Z"/>
+              </g>
+              <path d="M79 21 118 37v29c0 20-17 40-39 49-22-9-39-29-39-49V37Z" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="2"/>
+              <path d="M64 74V62m15 20V49m15 23V55" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+            </svg>
+            <button id="toggle-result" type="button" aria-expanded="false" aria-controls="result-body"><span>Details</span><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button>
+          </div>
+          <div id="result-body">
+            <div class="evidence">
+              <h3>Factors credited</h3>
+              <ul id="factors" class="factor-list"></ul>
+              <dl class="checks">
+                <div><dt>Replay resistance</dt><dd id="replay"></dd></div>
+                <div><dt>Phishing resistance</dt><dd id="phishing"></dd></div>
+              </dl>
+            </div>
+            <div class="reason">
+              <h3 id="verdict"></h3>
+              <p id="explanation"></p>
+              <ul id="warnings" hidden></ul>
+              <div id="next-box"><h4 id="next-title"></h4><p id="next"></p></div>
+              <p class="scope">Educational estimate. All applicable NIST controls must also be met.</p>
+              <div class="references"><span id="sections"></span> <a href="#guide">AAL guide</a></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+    <section class="guide" id="guide" aria-labelledby="guide-title">
+      <h2 id="guide-title">What the levels mean</h2>
+      <p>Assurance measures confidence that you control the authenticators registered to your account. The level applies to the entire sign-in. This learning model assumes the other required controls are in place and cannot certify a deployment.</p>
+      <div class="levels">
+        <article>
+          <h3><span>AAL1</span> Basic confidence</h3>
+          <p>One permitted factor can suffice. A password or a code from a registered app can work alone. The service still needs a protected connection and safeguards for that method.</p>
+        </article>
+        <article>
+          <h3><span>AAL2</span> High confidence</h3>
+          <p>Require two distinct factors and replay resistance. The service must offer a phishing-resistant option. A fresh code can still be forwarded by a fake site even when the service blocks reuse.</p>
+        </article>
+        <article>
+          <h3><span>AAL3</span> Very high confidence</h3>
+          <p>Require two factors, phishing-resistant public-key authentication, replay resistance and deliberate user action. The private key must stay in isolated hardware. Syncable passkeys cannot qualify.</p>
+        </article>
+      </div>
+      <details>
+        <summary>What counts as a factor?</summary>
+        <p><strong>Know</strong> means a memorised secret. <strong>Have</strong> means control of a registered authenticator. <strong>Are</strong> means a biometric match paired with a physical authenticator. Two checks of the same kind still count as one factor, in either order.</p>
+        <p>A PIN checked by the service and a PIN used locally have different jobs. A local PIN can activate a cryptographic key or an app that requires it for each code. Merely unlocking the phone is insufficient. The service needs reliable evidence that the activation policy applies.</p>
+      </details>
+      <details>
+        <summary>Which requirements does the model assume?</summary>
+        <p>All selected checks are required together. Evaluate alternative sign-in paths separately. The model cannot verify enrolment, protected channels, cryptography, retry limits, session controls, recovery, authenticator properties or implementation quality.</p>
+        <p>For restricted delivery such as SMS, assess the risks, notify users, offer an unrestricted alternative at the required level and plan for migration. Email codes are excluded from out-of-band authentication. Email address verification and account recovery have separate rules.</p>
+        <p>AAL3 requires FIPS 140 validation at Level 1 or higher for the authenticator overall and for verifier cryptography. A module certificate alone cannot establish a sign-in’s AAL.</p>
+      </details>
+      <details>
+        <summary>How do US federal requirements differ?</summary>
+        <p>At AAL2, US federal agencies must require phishing-resistant authentication for staff, contractors and partners accessing federal information systems. Additional validation requirements apply to federal deployments. See sections 2.1.2 and 2.2.2 of NIST SP 800-63B-4.</p>
+      </details>
+      <p class="sources"><strong>Standards</strong> <a href="https://pages.nist.gov/800-63-4/sp800-63b.html">NIST SP 800-63B-4</a> <a href="https://www.w3.org/TR/webauthn-3/">WebAuthn Level 3</a> <a href="https://www.rfc-editor.org/rfc/rfc6238.html">RFC 6238</a> <a href="https://csrc.nist.gov/pubs/fips/140-3/final">FIPS 140-3</a></p>
+    </section>
+  </main>
+  <footer class="shell"><span>Runs locally in your browser using Go and WebAssembly. No credentials or sign-in choices are collected.</span><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>
