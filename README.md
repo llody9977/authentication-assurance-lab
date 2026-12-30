@@ -1,7 +1,7 @@
 # Authentication Assurance Lab
 
-[![Tests and Pages](https://github.com/llody9977/authentication-assurance-lab/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/llody9977/authentication-assurance-lab/actions/workflows/pages.yml)
-[![Security scan](https://github.com/llody9977/authentication-assurance-lab/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/llody9977/authentication-assurance-lab/actions/workflows/security.yml)
+[![Tests and Pages](https://github.com/llody9977/authentication-assurance-lab/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/llody9977/authentication-assurance-lab/actions/workflows/pages.yml?query=branch%3Amain)
+[![Security scan](https://github.com/llody9977/authentication-assurance-lab/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/llody9977/authentication-assurance-lab/actions/workflows/security.yml?query=branch%3Amain)
 
 **[Open the interactive lab](https://llody9977.github.io/authentication-assurance-lab/)**
 
@@ -56,7 +56,15 @@ node tests/site.cjs web
 python3 -m http.server 8080 --bind 127.0.0.1 --directory web
 ```
 
-Open [the local lab](http://127.0.0.1:8080/). Always take the runtime and binary from the same Go installation. The Pages workflow rebuilds the binary, checks both build targets and tests the generated site before deploying from main. The security workflow scans Go, JavaScript and GitHub Actions daily and on changes.
+Open [the local lab](http://127.0.0.1:8080/). Always take the runtime and binary from the same Go installation. The Pages workflow rebuilds the binary, checks both build targets and tests the generated site before deploying from main.
+
+## Security checks
+
+The [security workflow](.github/workflows/security.yml) runs on pull requests and pushes to `main`, and daily at 02:37 Singapore time (18:37 UTC). CodeQL scans Go, JavaScript and GitHub Actions. The Go vulnerability check looks for known vulnerabilities reachable in the browser build using the current stable Go toolchain. It does not inspect an older binary already deployed to Pages.
+
+Pull requests also get a dependency review that fails on newly introduced vulnerabilities of moderate severity or higher. Dependabot checks for routine version updates weekly.
+
+On `main`, the **Security scan** badge also reflects the last check for open code scanning and Dependabot alerts. GitHub checks secrets separately. Maintainers can [review alerts](https://github.com/llody9977/authentication-assurance-lab/security) and [run the scan again](https://github.com/llody9977/authentication-assurance-lab/actions/workflows/security.yml). After a Go security update, rebuild and redeploy using [Tests and Pages](https://github.com/llody9977/authentication-assurance-lab/actions/workflows/pages.yml) on `main`.
 
 ## Standards and scope
 
