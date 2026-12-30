@@ -28,6 +28,16 @@ async function testSite() {
   assert.equal(typeof globalThis.assessAAL, 'function');
   const assess = ids => JSON.parse(globalThis.assessAAL(JSON.stringify(ids)));
   const catalogue = assess([]).methods;
+  assert.ok(html.includes('href="#cheat-sheet"') && html.includes('id="cheat-sheet"'));
+  assert.ok(html.includes('id="sheet-rows"') && client.includes('sheet-rows'));
+  for (const method of catalogue) {
+    assert.equal(method.levels.length, 3, 'One cheat sheet cell per level');
+    const level = assess([method.id]).level;
+    method.levels.forEach((label, i) => {
+      assert.ok(label.length > 0);
+      assert.equal(label === 'On its own', level >= i + 1, method.name);
+    });
+  }
   const ids = new Set(catalogue.map(method => method.id));
   assert.equal(ids.size, catalogue.length, 'Method IDs must be unique');
 

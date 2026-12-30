@@ -55,6 +55,43 @@ func TestSingleMethods(t *testing.T) {
 	}
 }
 
+func TestCheatSheet(t *testing.T) {
+	const solo, no, pair = "On its own", "No", "With password or biometric"
+	want := map[string][3]string{
+		"password":     {solo, "With a possession factor", "With a qualifying key"},
+		"key-pin":      {solo, solo, solo},
+		"key-password": {solo, pair, pair},
+	}
+	for _, id := range []string{"account-pin", "biometric", "email", "location", "tap"} {
+		want[id] = [3]string{no, no, no}
+	}
+	for _, id := range []string{"otp", "token", "sms", "lookup", "push", "passkey", "touch"} {
+		want[id] = [3]string{solo, pair, no}
+	}
+	for _, id := range []string{"otp-pin", "otp-bio", "passkey-pin", "passkey-bio"} {
+		want[id] = [3]string{solo, solo, no}
+	}
+	rows := assess(nil).Methods
+	if len(rows) != len(want) {
+		t.Fatal("expected one cheat sheet row for each method")
+	}
+	for _, row := range rows {
+		if row.Levels != want[row.ID] {
+			t.Errorf("%s: unexpected row %v", row.ID, row.Levels)
+		}
+		// Any higher-level authenticator can also address a lower target.
+		level := assess([]string{row.ID}).Level
+		for i, label := range row.Levels {
+			if (label == solo) != (level >= i+1) {
+				t.Errorf("%s: AAL%d disagrees with single-method assessment", row.ID, i+1)
+			}
+			if label == pair && assess([]string{row.ID, "password"}).Level < i+1 {
+				t.Errorf("%s: AAL%d disagrees with password pairing", row.ID, i+1)
+			}
+		}
+	}
+}
+
 func TestCombinedChecks(t *testing.T) {
 	tests := []struct {
 		ids     string

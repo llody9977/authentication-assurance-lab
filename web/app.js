@@ -92,6 +92,34 @@
     return card;
   }
 
+  // The same rows and headers serve desktop and mobile. Explicit roles keep
+  // the table relationships intact when the narrow layout stacks the cells.
+  function addGuideRow(method) {
+    const {name, factors, role, levels, note} = method;
+    const row = node("tr");
+    row.setAttribute("role", "row");
+    const title = node("th", "", name);
+    title.scope = "row";
+    title.setAttribute("role", "rowheader");
+    if (role === "Restricted") title.append(node("small", "caution", "Restricted telephone delivery"));
+    if (levels[0] === "No") title.append(node("small", "", note));
+    row.append(title);
+    const cell = (label, value, cls) => {
+      const td = node("td", cls);
+      td.setAttribute("role", "cell");
+      const key = node("span", "cell-key", label);
+      key.setAttribute("aria-hidden", "true");
+      td.append(key, node("span", "", value));
+      row.append(td);
+    };
+    cell("Factor", factors.join(" + ") || "None", "sheet-factor");
+    levels.forEach((value, i) => {
+      const cls = value === "No" ? "unavailable" : value === "On its own" ? "alone" : "paired";
+      cell("AAL" + (i + 1), value, cls);
+    });
+    byId("sheet-rows").append(row);
+  }
+
   function createChoices(methods) {
     const catalogue = new Map(methods.map(method => [method.id, method]));
     groups.forEach(([name, ids], i) => {
@@ -100,7 +128,11 @@
       heading.id = "group-" + i;
       group.setAttribute("aria-labelledby", heading.id);
       const rows = node("div", "choices");
-      for (const id of ids) rows.append(methodCard(catalogue.get(id)));
+      for (const id of ids) {
+        const method = catalogue.get(id);
+        rows.append(methodCard(method));
+        addGuideRow(method);
+      }
       group.append(heading, rows);
       list.append(group);
       filter.add(new Option(name, String(i)));
@@ -213,6 +245,7 @@
   function fail() {
     byId("loading").hidden = true;
     byId("lab").hidden = true;
+    byId("sheet-link").hidden = true;
     byId("problem").hidden = false;
   }
   async function start() {
@@ -228,6 +261,11 @@
     render();
     byId("loading").hidden = true;
     byId("lab").hidden = false;
+    byId("sheet-link").hidden = false;
+    // The browser may have resolved these anchors before WebAssembly loaded.
+    if (["#cheat-sheet", "#guide", "#methods"].includes(location.hash)) {
+      byId(location.hash.slice(1)).scrollIntoView();
+    }
   }
   start().catch(fail);
 })();

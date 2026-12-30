@@ -16,17 +16,22 @@ type Method struct {
 	Note    string   `json:"note"`
 }
 
+type MethodGuide struct {
+	Method
+	Levels [3]string `json:"levels"`
+}
+
 type Result struct {
-	Level             int      `json:"level"`
-	Factors           []string `json:"factors"`
-	Title             string   `json:"title"`
-	Explanation       string   `json:"explanation"`
-	Next              string   `json:"next"`
-	Warnings          []string `json:"warnings"`
-	PhishingResistant bool     `json:"phishingResistant"`
-	ReplayResistant   bool     `json:"replayResistant"`
-	References        []string `json:"references"`
-	Methods           []Method `json:"methods"`
+	Level             int           `json:"level"`
+	Factors           []string      `json:"factors"`
+	Title             string        `json:"title"`
+	Explanation       string        `json:"explanation"`
+	Next              string        `json:"next"`
+	Warnings          []string      `json:"warnings"`
+	PhishingResistant bool          `json:"phishingResistant"`
+	ReplayResistant   bool          `json:"replayResistant"`
+	References        []string      `json:"references"`
+	Methods           []MethodGuide `json:"methods"`
 }
 
 const (
@@ -119,6 +124,37 @@ var catalogue = []rule{
 		ineligible, []string{"2", "5.3"}},
 }
 
+// Each cell explains how this method can meet a target level. Unlike assess,
+// the table includes lower targets as well (SP 800-63B-4, section 2, Table 1).
+// A qualifying biometric comparison is an alternative to a password in the
+// standard. The lab's standalone biometric has no binding and cannot do this.
+func (item rule) guide() MethodGuide {
+	const alone, no = "On its own", "No"
+	const pair = "With password or biometric"
+	m := item.method
+	row := MethodGuide{Method: m, Levels: [3]string{no, no, no}}
+	if item.protection == ineligible {
+		return row
+	}
+	row.Levels[0] = alone
+	switch m.ID {
+	case "password":
+		row.Levels[1] = "With a possession factor"
+		row.Levels[2] = "With a qualifying key"
+	case "key-password":
+		row.Levels[1], row.Levels[2] = pair, pair
+	case "key-pin":
+		row.Levels[1], row.Levels[2] = alone, alone
+	default:
+		if len(m.Factors) == 2 {
+			row.Levels[1] = alone
+		} else {
+			row.Levels[1] = pair
+		}
+	}
+	return row
+}
+
 func (r *Result) cite(sections ...string) {
 	for _, section := range sections {
 		if !slices.Contains(r.References, section) {
@@ -129,7 +165,7 @@ func (r *Result) cite(sections ...string) {
 
 func emptyResult() Result {
 	r := Result{
-		Methods:     make([]Method, 0, len(catalogue)),
+		Methods:     make([]MethodGuide, 0, len(catalogue)),
 		Factors:     []string{},
 		Warnings:    []string{},
 		References:  []string{"2.1", "2.2", "2.3"},
@@ -138,7 +174,7 @@ func emptyResult() Result {
 		Next:        "Try a password, then add an authenticator app code.",
 	}
 	for _, item := range catalogue {
-		r.Methods = append(r.Methods, item.method)
+		r.Methods = append(r.Methods, item.guide())
 	}
 	return r
 }

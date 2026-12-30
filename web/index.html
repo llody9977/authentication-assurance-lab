@@ -19,6 +19,7 @@
     <nav class="shell" aria-label="Lab navigation">
       <a href="#top" class="brand"><img src="./mark.svg" width="38" height="38" alt=""><span>Authentication Assurance <b>Lab</b></span></a>
       <div class="nav-links">
+        <a id="sheet-link" href="#cheat-sheet" hidden>Cheat sheet</a>
         <a href="#guide">AAL guide</a>
         <a class="source" href="https://pages.nist.gov/800-63-4/sp800-63b.html" target="_blank" rel="noopener noreferrer">NIST SP 800-63B-4 <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M4 4h8v8"/></svg></a>
       </div>
@@ -95,6 +96,32 @@
           </div>
         </aside>
       </div>
+      <section class="guide sheet" id="cheat-sheet" aria-labelledby="sheet-title">
+        <div class="sheet-heading">
+          <h2 id="sheet-title">Sign-in method cheat sheet</h2>
+          <a href="#methods">Back to methods</a>
+        </div>
+        <p>A sign-in that meets a higher level can also meet a lower target if the service accepts it. A registered app code can support AAL1 alone. Pair it with a password for AAL2. Adding more codes cannot get you to AAL3, which requires phishing resistance and a non-exportable key protected by hardware.</p>
+        <p id="sheet-key"><strong>On its own</strong> includes any local PIN or biometric check named in the row. <strong>With</strong> means both checks are required for the same sign-in. <strong>No</strong> means the method cannot supply the required proof at that level. Other checks may still qualify independently.</p>
+        <div class="table-frame">
+          <table aria-labelledby="sheet-title" aria-describedby="sheet-key" role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">Method or signal</th>
+                <th scope="col" role="columnheader">Factor</th>
+                <th scope="col" role="columnheader">AAL1</th>
+                <th scope="col" role="columnheader">AAL2</th>
+                <th scope="col" role="columnheader">AAL3</th>
+              </tr>
+            </thead>
+            <tbody id="sheet-rows" role="rowgroup"></tbody>
+          </table>
+        </div>
+        <p><strong>Passwords.</strong> A password used alone needs at least 15 characters. A service may allow 8 to 14 characters only when the password is used exclusively for multi-factor authentication.</p>
+        <p><strong>Biometrics.</strong> A paired biometric must meet NIST requirements and accompany an authenticated physical device. The standalone biometric in the lab has no such binding.</p>
+        <p><strong>Keys.</strong> The passkeys in this table can sync across devices. They cannot be used at AAL3. A qualifying key uses phishing-resistant public-key authentication and keeps its private key in isolated hardware. It can be built into a device or held on an external security key. All other controls in the <a href="#guide">AAL guide</a> still apply.</p>
+        <p>Based on <a href="https://pages.nist.gov/800-63-4/sp800-63b.html">NIST SP 800-63B-4</a>, Table 1 and sections 2.1.1, 2.2.1, 2.3.1, 3.1 and 3.2.</p>
+      </section>
     </div>
     <section class="guide" id="guide" aria-labelledby="guide-title">
       <h2 id="guide-title">What the levels mean</h2>

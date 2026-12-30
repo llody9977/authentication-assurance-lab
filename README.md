@@ -5,6 +5,8 @@
 
 **[Open the interactive lab](https://llody9977.github.io/authentication-assurance-lab/)**
 
+[Compare all 19 methods and signals in the AAL cheat sheet](https://llody9977.github.io/authentication-assurance-lab/#cheat-sheet). The table shows how each method can meet each target level, either on its own or with another factor. The interactive result shows the highest possible level for the checks you select.
+
 A password and an app code can prove two different factors. A password and an account PIN both test knowledge. Select the checks required for one sign-in to see what changes, why it changes and which NIST Authentication Assurance Level (AAL) the combination could support.
 
 The lab evaluates fictional sign-ins locally in your browser. It has no credential fields, accounts, analytics or application server. Selections stay in memory and reset on reload. GitHub Pages serves the files.
