@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102f44">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; img-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Federation · Digital Identity Lab</title>
+  <meta name="description" content="Explore how a portal checks a sign-in from an identity provider. Compare FAL1, FAL2 and both FAL3 key options.">
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../assessment.css">
+  <link rel="stylesheet" href="../federation.css">
+  <script defer src="../site.js"></script>
+  <script defer src="../wasm_exec.js"></script>
+  <script defer src="../assessment.js"></script>
+  <script defer src="../federation.js"></script>
+  <script defer src="../configurator.js"></script>
+</head>
+<body data-page="fal">
+  <a class="skip" href="#content">Skip to content</a>
+  <header id="top">
+    <nav class="shell" aria-label="Lab navigation"><a href="../overview/">Digital Identity Lab</a></nav>
+  </header>
+  <main class="shell" id="content">
+    <section class="mapper-intro" aria-labelledby="heading">
+      <div>
+        <span class="eyebrow">Federation assurance level · NIST SP 800-63C-4</span>
+        <h1 id="heading">Can the portal accept this sign-in?</h1>
+        <p>Alice signs in with an identity provider. Change the checks to see whether the portal can accept the provider’s signed statement, called an assertion.</p>
+      </div>
+      <img id="sample-portrait" width="76" height="76" src="../student.png" alt="Cartoon portrait of Alice">
+    </section>
+    <noscript><p class="notice">Enable JavaScript and WebAssembly to run the model.</p></noscript>
+    <p id="loading" class="notice" role="status" hidden>Loading the local FAL model…</p>
+    <p id="problem" class="notice error" role="alert" hidden>Couldn’t load the assurance model. Open this page on localhost or the hosted site in a browser with WebAssembly enabled.</p>
+    <div id="lab" hidden>
+      <nav class="proof-nav" id="proof-nav" aria-label="Federation assurance">
+        <a id="map-link" href="#configure" aria-current="page">Assessment</a>
+        <a id="matrix-link" href="#fal-matrix">Matrix</a>
+        <a id="sheet-link" href="#cheat-sheet">Cheat sheet</a>
+      </nav>
+      <section class="mapper" id="configure" aria-label="Assess one federation exchange">
+        <div class="scenario-line">
+          <label for="scenario-choice">Start with</label>
+          <select id="scenario-choice">
+            <option value="own">My own exchange</option>
+            <optgroup label="Worked examples">
+              <option value="provider">Provider starts · FAL1</option>
+              <option value="portal" selected>Portal starts · FAL2</option>
+              <option value="bound">Bound security key · FAL3</option>
+              <option value="holder">Smart card · FAL3</option>
+              <option value="replayed">Reused assertion</option>
+              <option value="unmarked">Missing key instruction</option>
+              <option value="direct">Direct sign-in</option>
+            </optgroup>
+            <option value="custom" disabled>Custom settings</option>
+          </select>
+          <button id="restart-lesson" type="button">Reset</button>
+        </div>
+        <div class="map-layout">
+          <aside class="map-score" id="proof-verdict" aria-label="Assessment result">
+            <div class="score-top">
+              <div id="result-live" role="status" aria-atomic="true">
+                <span class="proof-label" id="proof-label">Portal decision</span>
+                <strong id="proof-level"></strong>
+                <p id="proof-reason"></p>
+              </div>
+              <button type="button" id="score-toggle" aria-controls="score-body" aria-expanded="false">See why</button>
+            </div>
+            <div id="score-body">
+              <div class="score-main">
+                <h2 id="gap-title">What to try</h2>
+                <div id="gap-list"></div>
+                <p id="advisory" class="fal-advisory" hidden></p>
+              </div>
+              <details class="review-checks" id="all-decisions">
+                <summary>Review all checks</summary>
+                <div id="decisions"></div>
+                <p class="gate-ref" id="sections"></p>
+              </details>
+              <p class="score-note">The portal checks the declared FAL. A failed check stops this exchange. <a href="#guide">See assumptions</a></p>
+            </div>
+          </aside>
+          <div id="assessment-groups" class="map-groups"></div>
+        </div>
+      </section>
+      <section class="guide proof-matrix-panel" id="fal-matrix" aria-labelledby="matrix-title" hidden>
+        <div class="sheet-heading">
+          <h2 id="matrix-title">Which changes stop the sign-in?</h2>
+          <button type="button" id="matrix-toggle" aria-expanded="false" aria-controls="matrix-rows">Show all 17 rows</button>
+        </div>
+        <p>Each column starts with a valid exchange at the declared level. Change one thing per row. Select a result to load that example and see why the portal accepts or rejects it.</p>
+        <div class="matrix-frame">
+          <table aria-labelledby="matrix-title" aria-describedby="matrix-note">
+            <colgroup><col><col><col><col><col></colgroup>
+            <thead><tr>
+              <th scope="col">Change</th><th scope="col">FAL1</th><th scope="col">FAL2</th>
+              <th scope="col">FAL3<br>Bound key</th><th scope="col">FAL3<br>Smart card</th>
+            </tr></thead>
+            <tbody id="matrix-rows"></tbody>
+          </table>
+        </div>
+        <p id="matrix-note">For FAL3, the portal checks a key already linked to Alice’s account or a smart card identified in the assertion. A dash means the selected exchange has no separate key check at the portal.</p>
+      </section>
+      <section class="guide sheet comparison" id="cheat-sheet" aria-labelledby="sheet-title" hidden>
+        <h2 class="screen-reader" id="sheet-title">Federation cheat sheet</h2>
+        <div class="sheet-pick" role="group" aria-label="Choose a reference">
+          <button type="button" id="show-levels" aria-pressed="true" aria-controls="requirements">By level</button>
+          <button type="button" id="show-examples" aria-pressed="false" aria-controls="examples">Examples</button>
+          <button type="button" id="show-guide" aria-pressed="false" aria-controls="guide">Questions</button>
+        </div>
+        <section id="requirements" aria-labelledby="requirements-title">
+          <h3 id="requirements-title">Requirements by level</h3>
+          <p>The identity provider (IdP) signs the assertion. The portal is the relying party (RP) that checks it. Select a requirement to find its control in the assessment.</p>
+          <div class="table-frame requirement-table">
+            <table role="table" aria-labelledby="requirements-title">
+              <thead role="rowgroup"><tr role="row">
+                <th scope="col" role="columnheader">Requirement</th><th scope="col" role="columnheader">FAL1</th>
+                <th scope="col" role="columnheader">FAL2</th><th scope="col" role="columnheader">FAL3</th>
+              </tr></thead>
+              <tbody id="rows" role="rowgroup"></tbody>
+            </table>
+          </div>
+          <p>These checks cover a returning user and a general-purpose provider. Acceptance also depends on the service’s policy and other applicable controls.</p>
+        </section>
+        <section id="examples" aria-labelledby="examples-title" hidden>
+          <h3 id="examples-title">Examples of federation decisions</h3>
+          <p>Choose an example to replace your current assessment. The two FAL3 examples show how the portal knows which key to check.</p>
+          <div class="fal-scenarios" id="case-list"></div>
+          <div class="related"><a href="../walkthrough/?case=bound">Follow the messages for a bound security key →</a></div>
+        </section>
+        <section id="guide" aria-labelledby="guide-title" hidden>
+          <h3 id="guide-title">Common questions</h3>
+          <div id="notes"></div>
+          <div class="related"><a href="../walkthrough/?case=replay">See how a portal detects a reused assertion →</a></div>
+        </section>
+      </section>
+    </div>
+    <details class="source-drawer">
+      <summary>Standards and sources</summary>
+      <div class="sources">
+        <strong>NIST SP 800-63C-4</strong>
+        <a href="https://pages.nist.gov/800-63-4/sp800-63c/fal/">Federation levels and declarations · Section 2</a>
+        <a href="https://pages.nist.gov/800-63-4/sp800-63c/Federation/">Key checks · Sections 3.15–3.17</a>
+        <a href="https://pages.nist.gov/800-63-4/sp800-63c/GenIdP/">Assertion contents and validation · Sections 4.9–4.11</a>
+        <a href="../overview/">Compare IAL, AAL and FAL</a>
+      </div>
+    </details>
+  </main>
+  <footer class="shell"><span>For learning only. All examples run in this browser with fictional data.</span><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

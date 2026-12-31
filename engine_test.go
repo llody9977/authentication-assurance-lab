@@ -120,6 +120,9 @@ func TestCombinedChecks(t *testing.T) {
 		{"key-password account-pin", 1, "Have"},
 		{"password passkey-bio", 2, "Know Have Are"},
 		{"key-pin passkey", 2, "Know Have"},
+		{"key-pin touch", 2, "Know Have"},
+		{"key-password password touch", 2, "Know Have"},
+		{"key-password key-pin", 3, "Know Have"},
 		{"key-password password passkey-bio", 2, "Know Have Are"},
 		{"otp-pin otp-bio", 2, "Know Have Are"},
 	}
@@ -148,17 +151,31 @@ func TestCaveats(t *testing.T) {
 	}
 	for _, tt := range []struct{ ids, issue string }{
 		{"password sms", "restricted"},
+		{"password key-password", "fake site"},
 		{"password otp", "offer a phishing-resistant"},
 		{"passkey-pin", "ineligible at AAL3"},
 		{"passkey", "only as possession"},
 		{"password email", "Email"},
 		{"account-pin", "too short"},
-		{"password tap", "session secret"},
+		{"password tap", "sign-in code between channels"},
 	} {
 		r := assess(strings.Fields(tt.ids))
 		if !strings.Contains(strings.Join(r.Warnings, " "), tt.issue) {
 			t.Errorf("%s missing caveat %q", tt.ids, tt.issue)
 		}
+	}
+}
+
+func TestRequiredHardwareEvidence(t *testing.T) {
+	for _, key := range []string{"key-pin", "key-password", "touch"} {
+		r := assess([]string{key})
+		if !slices.Contains(r.References, "3.2.13") || slices.Contains(r.References, "3.2.12") {
+			t.Errorf("%s must reference exportability in SP 800-63B-4 section 3.2.13", key)
+		}
+	}
+	r := assess([]string{"key-pin", "touch"})
+	if !strings.Contains(r.Explanation, "unconfirmed") || !slices.Contains(r.References, "2.3.2") {
+		t.Error("explain why the additional unconfirmed key precludes an AAL3 estimate")
 	}
 }
 

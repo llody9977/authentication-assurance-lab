@@ -1,0 +1,42 @@
+/* Keep the result visible while the learner edits a federation exchange. */
+[data-page=fal] #assessment-groups {min-width:0}
+[data-page=fal] .group-panel,.fal-field .gate-field {min-width:0}
+.fal-field .gate-field select {min-width:0;text-overflow:ellipsis}
+.fal-field[data-issue=true] select {border-color:#af4f31}
+.fal-issue,.fal-advisory {margin-top:9px;padding:9px 11px;font-size:.855rem;line-height:1.45;border-radius:7px}
+.fal-issue {color:#862f24;background:#fff0ee}
+.fal-advisory {color:#724510;background:#fff6e7;margin:2px 0 10px}
+[data-page=fal] .map-score[data-status=stop] #proof-level {font-size:2.28rem}
+[data-page=fal] .jump[data-status=Failed] .review-flag {color:#962d23}
+[data-page=fal] .jump[data-status=Missing] .review-flag {color:#854b09}
+[data-page=fal] .score-note a {font-weight:600}
+[data-page=fal] .review-checks .gate-ref {margin-bottom:7px}
+[data-page=fal] .group-actions button {line-height:1.3}
+.fal-scenarios {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:17px 0}
+.fal-example {gap:14px;padding:18px}
+.fal-example .icon {flex:none;color:var(--teal);width:18px;height:18px}
+.fal-example .pick-caption {font-size:.91rem;line-height:1.45}
+.fal-example .pick-body strong {color:var(--teal);font-size:1rem}
+#examples-title {font-size:1.38rem}
+#fal-matrix col {width:17%}
+#fal-matrix col:first-child {width:32%}
+#fal-matrix td {text-align:center}
+#fal-matrix td+td {border-left:1px solid #dfe8eb}
+#fal-matrix .rejected {background:#fcebe7;color:#88362c}
+#fal-matrix thead th {overflow-wrap:break-word}
+@media(max-width:850px) {
+  [data-page=fal] .map-score[data-status=stop] #proof-level {font-size:1.45rem}
+}
+@media(max-width:660px) {
+  .fal-scenarios {grid-template-columns:1fr}
+  .fal-example {padding:13px}
+  #fal-matrix col {width:17.5%}
+  #fal-matrix col:first-child {width:30%}
+  #fal-matrix thead th {padding-inline:2px;font-size:.75rem}
+  #fal-matrix .matrix-choice {padding-inline:0}
+  [data-page=fal] .group-actions button {font-size:.83rem;padding-inline:10px}
+}
+@media(max-width:360px) {
+  #fal-matrix thead th,#fal-matrix .matrix-choice {font-size:.69rem}
+  #fal-matrix td {padding-inline:1px}
+}

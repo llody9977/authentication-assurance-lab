@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102f44">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; img-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Overview · Digital Identity Lab</title>
+  <meta name="description" content="Explore NIST identity proofing, sign-in and federation levels, then inspect a sample OpenID Connect exchange.">
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../site.css">
+  <script defer src="../site.js"></script>
+  <script defer src="../overview.js"></script>
+</head>
+<body data-page="overview">
+  <a class="skip" href="#content">Skip to content</a>
+  <header id="top">
+    <nav class="shell" aria-label="Lab navigation"><a href="../overview/">Digital Identity Lab</a></nav>
+  </header>
+  <main class="shell" id="content">
+    <section class="intro home-intro">
+      <div class="intro-top"><a class="eyebrow" href="https://pages.nist.gov/800-63-4/sp800-63.html" target="_blank" rel="noopener noreferrer">NIST SP 800-63-4 ↗</a></div>
+      <h1>Digital identity assurance</h1>
+      <p>Compare what each level requires. Changing one level does not automatically change either of the others.</p>
+    </section>
+    <section class="dimensions" aria-label="Compare assurance levels">
+      <article class="dimension ial">
+        <div class="art"><img src="../ial.svg" width="300" height="156" alt=""></div>
+        <div class="dimension-info">
+          <h2><span>IAL</span> Identity proofing</h2>
+          <p>How was your identity verified?</p>
+          <div class="levels-switch" role="group" aria-label="Identity Assurance Level">
+            <button type="button" aria-pressed="false">IAL1</button>
+            <button type="button" aria-pressed="true">IAL2</button>
+            <button type="button" aria-pressed="false">IAL3</button>
+          </div>
+          <div class="level-text" aria-live="polite">
+            <p hidden>The provider validates identity evidence and core details, including a government identifier, and checks that the applicant owns a piece of evidence.</p>
+            <p>The provider checks a qualifying set of evidence and verifies ownership. Remote proofing is possible, including without automated biometric matching.</p>
+            <p hidden>A trained agent attends on site or via a controlled kiosk at the proofing site. The provider verifies ownership and collects and retains a biometric sample.</p>
+          </div>
+          <a class="lab-link" href="../ial/">Explore the IAL lab</a>
+        </div>
+      </article>
+      <article class="dimension aal">
+        <div class="art"><img src="../aal.svg" width="300" height="156" alt=""></div>
+        <div class="dimension-info">
+          <h2><span>AAL</span> Authentication</h2>
+          <p>How did you prove account control?</p>
+          <div class="levels-switch" role="group" aria-label="Authentication Assurance Level">
+            <button type="button" aria-pressed="false">AAL1</button>
+            <button type="button" aria-pressed="true">AAL2</button>
+            <button type="button" aria-pressed="false">AAL3</button>
+          </div>
+          <div class="level-text" aria-live="polite">
+            <p hidden>One eligible factor can be enough. For example, the service checks a qualifying password against the account.</p>
+            <p>A password and an app code can prove two factors and resist replay. The service must also offer a phishing-resistant option.</p>
+            <p hidden>You prove two factors, including control of a hardware-protected, non-exportable private key. The sign-in must resist phishing and replay and show intent.</p>
+          </div>
+          <a class="lab-link" href="../">Explore the AAL lab</a>
+        </div>
+      </article>
+      <article class="dimension fal">
+        <div class="art"><img src="../fal.svg" width="300" height="156" alt=""></div>
+        <div class="dimension-info">
+          <h2><span>FAL</span> Federation</h2>
+          <p>Why trust another service’s sign-in?</p>
+          <div class="levels-switch" role="group" aria-label="Federation Assurance Level">
+            <button type="button" aria-pressed="false">FAL1</button>
+            <button type="button" aria-pressed="true">FAL2</button>
+            <button type="button" aria-pressed="false">FAL3</button>
+          </div>
+          <div class="level-text" aria-live="polite">
+            <p hidden>The portal checks who signed the statement, whether it is current and intended for this portal, and whether it has been used here before.</p>
+            <p>The portal starts the exchange under a prior agreement. It checks a reply intended only for this portal and guards against a substituted reply.</p>
+            <p hidden>The portal also verifies your control of a phishing-resistant authenticator. The signed statement identifies it or requires one bound to your portal account.</p>
+          </div>
+          <a class="lab-link" href="../fal/">Explore the FAL lab</a>
+        </div>
+      </article>
+    </section>
+    <section class="journey" aria-labelledby="journey-heading">
+      <div class="journey-icon"><svg aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9h24l12 12v34H14zM38 9v12h12M22 26h10M22 33h7m-7 13v-5m7 5V36m7 10v-8"/><circle cx="48" cy="47" r="12" fill="#163e50"/><path d="m43 47 4 4 6-8"/></svg></div>
+      <div><span class="kicker">Interactive walkthrough</span><h2 id="journey-heading">Can you open Friday’s payout report?</h2>
+        <p>Follow a simulated OpenID Connect sign-in and see why a valid session can still leave the report locked.</p>
+      </div>
+      <a class="primary inverse" href="../walkthrough/">Start walkthrough</a>
+    </section>
+    <section class="home-notes" aria-label="Using this lab">
+      <details><summary>How do the three levels fit together?</summary><p>Identity Assurance Level (IAL) describes proofing at enrolment. Authentication Assurance Level (AAL) describes the sign-in. Federation Assurance Level (FAL) describes the exchange when a portal relies on a separate identity provider. A direct sign-in has no FAL.</p><p>The levels have separate minimums for each task. There is no combined score. A portal can require a stronger federation exchange while keeping the original proofing and sign-in levels. It must still decide whether the account has permission. <a href="../walkthrough/?case=bound">See IAL2 and AAL2 with FAL3</a>.</p></details>
+      <details><summary>What if a level is missing?</summary><p>Without proofing, an account has no IAL. If a provider and its trust agreement supply no IAL or AAL, the portal cannot assume level 1. <a href="../walkthrough/?case=no-ial">Try a signed response with no IAL</a>.</p></details>
+      <details><summary>Can I use this as a compliance assessment?</summary><p>These examples illustrate selected NIST SP 800-63-4 requirements. Each lab explains its assumptions. An actual assessment also needs evidence about how the service manages risk, enrolment, authenticators, sessions, privacy and recovery.</p></details>
+      <div class="sources"><strong>Read the standards</strong><a href="https://pages.nist.gov/800-63-4/sp800-63a.html">Identity proofing · 63A-4</a><a href="https://pages.nist.gov/800-63-4/sp800-63b.html">Authentication · 63B-4</a><a href="https://pages.nist.gov/800-63-4/sp800-63c.html">Federation · 63C-4</a></div>
+    </section>
+  </main>
+  <footer class="shell"><span>For learning only. All examples run in this browser with fictional data.</span><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

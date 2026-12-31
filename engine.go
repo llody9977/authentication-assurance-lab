@@ -66,34 +66,34 @@ type rule struct {
 
 var catalogue = []rule{
 	{Method{"password", "Account password", []string{know}, single,
-		"A memorised secret checked by the service. Assume it meets NIST password rules."},
+		"The service checks Alice’s password. This example assumes at least 15 characters and the other NIST password safeguards."},
 		reusable, []string{"3.1.1"}},
 	{Method{"account-pin", "Six-digit account PIN", []string{know}, excluded,
 		"A memorised PIN sent to the service. Six digits are too short for a remote password."},
 		ineligible, []string{"3.1.1.2"}},
 	{Method{"otp", "Authenticator app code", []string{have}, single,
-		"The registered app shows a one-time code without a separate PIN or biometric check."},
+		"The registered app generates a one-time password (OTP) without checking a PIN or biometric for each code."},
 		oneTime, []string{"3.1.4"}},
 	{Method{"token", "Hardware code token", []string{have}, single,
 		"A registered token displays a one-time code without a PIN or biometric check."},
 		oneTime, []string{"3.1.4"}},
 	{Method{"otp-pin", "App code with PIN", []string{know, have}, multi,
-		"The app requires its own PIN for each code. The service can rely on this rule."},
+		"A registered app checks a local PIN for every code. The service has established that the app enforces this rule."},
 		oneTime, []string{"3.1.5", "3.2.10", "4.1"}},
 	{Method{"otp-bio", "App code with biometrics", []string{have, are}, multi,
-		"The app checks a fingerprint or face for each code, separately from phone unlock."},
+		"The service has established that the app checks a fingerprint or face for every code, separately from phone unlock."},
 		oneTime, []string{"3.1.5", "3.2.3", "4.1"}},
 	{Method{"sms", "SMS or voice code", []string{have}, restricted,
-		"A one-time code goes to a registered phone number over the telephone network."},
+		"The service sends a one-time code by text or phone call to a registered number. Alice enters it in the sign-in session."},
 		oneTime, []string{"3.1.3.3", "3.2.9"}},
 	{Method{"email", "Email code or link", []string{}, excluded,
-		"Email is excluded from out-of-band sign-in. Verifying an email address is separate."},
+		"Email cannot be used for out-of-band authentication. Verifying an email address is a separate purpose."},
 		ineligible, []string{"3.1.3.1"}},
 	{Method{"push", "App with code transfer", []string{have}, single,
-		"You transfer the full sign-in code into a registered app over a separate channel."},
+		"Alice enters the full code from the sign-in screen into a registered app. The app returns it over an independent channel."},
 		oneTime, []string{"3.1.3"}},
 	{Method{"tap", "Tap to approve", []string{}, excluded,
-		"A push prompt with only an approval button does not transfer a session secret."},
+		"This approval-only push does not transfer the sign-in code between channels. Comparing two displayed numbers is also insufficient."},
 		ineligible, []string{"3.1.3"}},
 	{Method{"lookup", "Single-use sign-in code", []string{have}, single,
 		"Use one entry from a pre-issued list for sign-in. Recovery codes have separate rules."},
@@ -105,19 +105,19 @@ var catalogue = []rule{
 		"A local PIN activates a syncable passkey. The service confirms user verification."},
 		siteBound, []string{"3.1.7", "3.2.10", "B.3"}},
 	{Method{"passkey-bio", "Passkey with biometrics", []string{have, are}, multi,
-		"A fingerprint or face activates a syncable passkey. The service verifies the signed result."},
+		"A fingerprint or face activates a syncable passkey. The service checks both the signature and the user verification flag."},
 		siteBound, []string{"3.1.7", "3.2.3", "B.3"}},
 	{Method{"touch", "Touch-only security key", []string{have}, single,
-		"Touch shows presence. This FIDO key has no confirmed local user verification or AAL3 evidence."},
-		siteBound, []string{"3.1.6", "3.2.8"}},
+		"Touch shows presence. This site-bound key proves possession, but its protection against key export and its FIPS validation are unknown."},
+		siteBound, []string{"3.1.6", "3.2.8", "3.2.13"}},
 	{Method{"key-pin", "Qualifying key with PIN", []string{know, have}, multi,
-		"A validated hardware key checks a local PIN and signs with a non-exportable private key."},
-		siteBound, []string{"3.1.7", "2.3.2", "3.2.12"}},
+		"A FIPS 140 validated authenticator checks a local PIN in hardware and signs a fresh challenge for this site using a non-exportable key."},
+		siteBound, []string{"3.1.7", "2.3.2", "3.2.10", "3.2.13"}},
 	{Method{"key-password", "Qualifying key alone", []string{have}, single,
-		"A validated hardware key with a non-exportable private key. Select a password separately."},
-		siteBound, []string{"3.1.6", "2.3.1", "3.2.12"}},
+		"Alice touches a FIPS 140 validated device to sign a fresh challenge for this site. The key is non-exportable. Select a password separately."},
+		siteBound, []string{"3.1.6", "2.3.1", "3.2.13"}},
 	{Method{"biometric", "Standalone biometric", []string{are}, excluded,
-		"A face or fingerprint comparison without a bound physical authenticator."},
+		"This biometric check lacks the required link to an authenticated physical device. Selecting an unrelated device does not create that link."},
 		ineligible, []string{"3.2.3"}},
 	{Method{"location", "Location or familiar device", []string{}, risk,
 		"A risk signal can prompt extra checks. It contributes no authentication factor."},
@@ -220,7 +220,8 @@ func assess(ids []string) Result {
 			seen[factor] = true
 		}
 		// At least one required method must block replay at AAL2.
-		// A mandatory site-bound signature also blocks phishing of the flow.
+		// A required site-bound signature protects this sign-in. Other
+		// credentials such as a typed password can still be phished.
 		r.ReplayResistant = r.ReplayResistant || item.protection == siteBound || item.protection == oneTime
 		r.PhishingResistant = r.PhishingResistant || item.protection == siteBound
 	}
@@ -242,7 +243,7 @@ func assess(ids []string) Result {
 		r.Explanation = "These checks cannot establish an assurance level on their own."
 		r.Next = "Use a permitted method, such as a registered authenticator app code."
 		r.cite("2.1.1")
-	case qualified && !syncable:
+	case qualified && !syncable && !selected["touch"]:
 		r.Level = 3
 		r.Title = "Very high confidence"
 		r.Explanation = "A phishing-resistant hardware key proves possession. Its private key cannot be exported."
@@ -251,12 +252,14 @@ func assess(ids []string) Result {
 		} else {
 			r.Explanation += " The service checks your account password separately."
 		}
-		r.Next = "Verify key isolation, user intent, FIPS 140 validation for the authenticator and verifier cryptography, and all other AAL3 controls."
+		r.Next = "Verify key isolation, deliberate action and FIPS 140 Level 1 or higher for every applicable authenticator and the verifier’s cryptography. Additional checks must also meet the applicable controls."
 		r.cite("2.3.1", "2.3.2", "3.2.5", "3.2.7", "3.2.8")
 	case seen[have] && (seen[know] || seen[are]) && r.ReplayResistant:
 		r.Level = 2
 		r.Title = "High confidence"
 		switch {
+		case qualified && selected["touch"] && !syncable:
+			r.Explanation = "The qualifying key has a second factor. This sign-in also requires a touch-only key whose AAL3 properties are unconfirmed."
 		case qualified && syncable:
 			r.Explanation = "The hardware key and its second factor could support AAL3, but this sign-in also requires a syncable passkey."
 		case selected["passkey-pin"] || selected["passkey-bio"]:
@@ -267,7 +270,9 @@ func assess(ids []string) Result {
 			r.Explanation = "The password proves knowledge. A separate registered authenticator proves possession and protects against reuse of a captured response."
 		}
 		r.Next = "For AAL3, use a qualifying phishing-resistant hardware key with a local PIN or a separate password."
-		if qualified && syncable {
+		if qualified && selected["touch"] {
+			r.Next = "Confirm that all required cryptographic keys meet AAL3. Exclude syncable keys and verify hardware protection and FIPS validation."
+		} else if qualified && syncable {
 			r.Next = "For AAL3, keep the qualifying key and its second factor, remove the syncable step and verify the remaining controls."
 		} else if syncable {
 			r.Next = "For AAL3, replace the syncable passkey with a qualifying hardware key that checks a PIN or is paired with a password."
@@ -276,6 +281,9 @@ func assess(ids []string) Result {
 			r.Warnings = append(r.Warnings, "AAL2 requires the service to offer a phishing-resistant option as well. This sign-in can still be phished.")
 		}
 		r.cite("2.2.1", "2.2.2", "3.2.7")
+		if selected["touch"] {
+			r.cite("2.3.2")
+		}
 	default:
 		r.Level = 1
 		r.Title = "Basic confidence"
@@ -296,8 +304,11 @@ func assess(ids []string) Result {
 		r.cite("2.1.1", "2.1.2")
 	}
 
+	if r.PhishingResistant && (selected["password"] || selected["otp"] || selected["token"] || selected["otp-pin"] || selected["otp-bio"] || selected["lookup"] || selected["sms"] || selected["push"]) {
+		r.Warnings = append(r.Warnings, "The site-bound key protects this sign-in. A fake site can still collect a password or code entered separately.")
+	}
 	if selected["sms"] {
-		r.Warnings = append(r.Warnings, "Phone delivery is restricted. Assess risks, notify users, offer an unrestricted alternative at the required level and plan migration.")
+		r.Warnings = append(r.Warnings, "Phone delivery is restricted. Assess and accept its risks, notify users, offer an unrestricted alternative at the required level and plan migration.")
 	}
 	if selected["passkey"] {
 		r.Warnings = append(r.Warnings, "Without confirmed user verification, the passkey counts only as possession. Reject it if the service requires verification.")
