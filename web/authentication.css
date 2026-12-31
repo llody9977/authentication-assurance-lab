@@ -1,0 +1,75 @@
+/* Authentication controls use the same layout and colour states as proofing. */
+#methods {grid-column:1;grid-row:1;min-width:0;scroll-margin-top:12px}
+.aal-toolbar {display:flex;align-items:center;gap:13px;margin-bottom:10px}
+.aal-toolbar #count {margin-right:auto}
+.aal-toolbar select {max-width:min(55%,16rem);font-weight:520;min-height:38px}
+.method-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 7px}
+.auth-method {min-height:75px;cursor:pointer;scroll-margin-block:22px;padding:11px 12px;gap:10px}
+.auth-method[data-selected=true] {background:#effaf6;border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.auth-method:has(input:focus-visible) {outline:3px solid #2277aa;outline-offset:2px}
+.auth-method input {width:18px;height:18px;margin:0;flex:none;accent-color:var(--teal);cursor:pointer}
+.method-symbol {display:grid;place-items:center;width:37px;height:37px;background:#eff4f8;border-radius:10px;color:#395b76;flex:none}
+.method-symbol .icon {width:23px;height:23px;stroke-width:1.65}
+.auth-method[data-selected=true] .method-symbol {background:#d4f1e8;color:#005e55}
+.auth-method .pick-caption {font-size:.8rem}
+.auth-method .pick-caption.caution {color:#884513}
+[data-page=aal] .map-groups {gap:11px}
+[data-page=aal] .factor-list {margin:11px 0 14px}
+[data-page=aal] .factor-list li {min-width:0;gap:4px}
+[data-page=aal] .score-main .checks {gap:6px}
+.aal-advice {border-top:1px solid var(--line);padding-top:15px;margin:15px 0 7px}
+.aal-advice h2 {margin-bottom:1px;font-size:1.01rem}
+.aal-advice .jump {padding:8px 0}
+[data-page=aal] #warnings {list-style:disc;margin:6px 0 11px;padding:10px 12px 10px 25px;border-left:3px solid #e3a164;background:#fff7eb;border-radius:0 8px 8px 0;color:#754010;font-size:.85rem;line-height:1.48}
+[data-page=aal] #warnings li+li {margin-top:6px}
+[data-page=aal] #decisions .jump {font-size:.85rem}
+[data-page=aal] .score-note a {font-weight:600}
+#aal-matrix col {width:22%}
+#aal-matrix col:first-child {width:34%}
+#aal-matrix td {text-align:center}
+#aal-matrix td+td {border-left:1px solid #dfe8eb}
+#aal-matrix .aal0 {background:#faebe6;color:#8a352d}
+.duplicate-method {color:#546c7d}
+#cheat-sheet.aal-reference {margin-top:10px;padding-top:8px;border:0}
+.aal-reference h3 {font-size:1.38rem}
+.aal-reference #guide h3 {margin-bottom:14px}
+.aal-reference .guide-jump {min-height:30px}
+.aal-reference .table-frame {margin-top:17px}
+.aal-reference #by-level th,.aal-reference #by-level td {vertical-align:top;line-height:1.48}
+.aal-reference #by-level thead th {width:24%}
+.aal-reference #by-level thead th:first-child {width:28%}
+.aal-reference .sheet-factor {font-weight:600}
+.aal-reference .requirement-meaning {font-size:.86rem;font-weight:400;color:#435e70}
+@media(min-width:851px) and (max-width:1030px) {
+  .auth-method {padding:10px 8px;gap:7px}
+  .method-symbol {width:28px;height:28px}
+  .method-symbol .icon {width:20px;height:20px}
+  .auth-method .pick-body strong {font-size:.86rem}
+}
+@media(max-width:850px) {
+  #methods,.auth-method {scroll-margin-top:96px}
+  .aal-toolbar #count {display:inline-block}
+  .aal-toolbar select {font-size:1rem}
+  .aal-toolbar {gap:8px}
+}
+@media(max-width:660px) {
+  #aal-matrix thead th {overflow-wrap:anywhere;font-size:.78rem;padding:8px 2px}
+  .aal-reference .sheet-pick button {font-size:.8rem}
+  .aal-reference .guide-jump {min-height:36px}
+  .aal-toolbar select {max-width:45%}
+  .auth-method {min-height:68px;gap:8px;padding:10px}
+  .method-symbol {width:32px;height:32px}
+  .method-symbol .icon {width:20px;height:20px}
+}
+@media(max-width:590px) {
+  .method-grid {grid-template-columns:minmax(0,1fr);gap:7px}
+  .auth-method {min-height:60px;padding:9px 11px}
+  .auth-method .pick-body {gap:3px}
+  .auth-method .pick-body strong {font-size:.94rem}
+  .auth-method .pick-caption {font-size:.81rem}
+  .aal-toolbar {flex-wrap:wrap}
+  .aal-toolbar #count {font-size:.78rem}
+  .aal-toolbar .plain {font-size:.83rem}
+  .aal-reference .sheet-pick {gap:5px}
+  .aal-reference .sheet-pick button {padding:8px 9px}
+}

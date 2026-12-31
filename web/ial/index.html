@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102f44">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; img-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Identity proofing · Digital Identity Lab</title>
+  <meta name="description" content="Choose the evidence and the checks at enrolment. See which identity assurance level the process could support.">
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../assessment.css">
+  <link rel="stylesheet" href="../proofing.css">
+  <script defer src="../site.js"></script>
+  <script defer src="../wasm_exec.js"></script>
+  <script defer src="../assessment.js"></script>
+  <script defer src="../proofing.js"></script>
+  <script defer src="../configurator.js"></script>
+</head>
+<body data-page="ial">
+  <a class="skip" href="#content">Skip to content</a>
+  <header id="top">
+    <nav class="shell" aria-label="Lab navigation"><a href="../overview/">Digital Identity Lab</a></nav>
+  </header>
+  <main class="shell" id="content">
+    <section class="mapper-intro" aria-labelledby="heading">
+      <div>
+        <span class="eyebrow">Identity assurance level · NIST SP 800-63A-4</span>
+        <h1 id="heading">Which IAL does this process support?</h1>
+        <p>Start with an example or choose “My own process” to map your checks.</p>
+      </div>
+      <img id="sample-portrait" width="76" height="76" src="../student.png" alt="Cartoon portrait of Alice">
+    </section>
+    <noscript><p class="notice">Enable JavaScript and WebAssembly to run the model.</p></noscript>
+    <p id="loading" class="notice" role="status" hidden>Loading the local IAL model…</p>
+    <p id="problem" class="notice error" role="alert" hidden>Couldn’t load the assurance model. Open this page on localhost or the hosted site in a browser with WebAssembly enabled.</p>
+    <div id="lab" hidden>
+      <nav class="proof-nav" id="proof-nav" aria-label="Identity assurance">
+        <a id="map-link" href="#configure" aria-current="page">Assessment</a>
+        <a id="matrix-link" href="#ial-matrix">Matrix</a>
+        <a id="sheet-link" href="#cheat-sheet">Cheat sheet</a>
+      </nav>
+      <section class="mapper" id="configure" aria-label="Assess a proofing process">
+        <div class="scenario-line">
+          <label for="scenario-choice">Start with</label>
+          <select id="scenario-choice">
+            <option value="own">My own process</option>
+            <optgroup label="Worked examples">
+              <option value="IAL1">One photo ID · IAL1</option>
+              <option value="IAL2" selected>Remote passport check · IAL2</option>
+              <option value="IAL3">On-site passport check · IAL3</option>
+              <option value="wallet">Mobile driving licence</option>
+              <option value="review">Unresolved fraud alert</option>
+            </optgroup>
+            <option value="custom" disabled>Custom settings</option>
+          </select>
+          <button id="restart-lesson" type="button">Reset</button>
+        </div>
+        <div class="map-layout">
+          <aside class="map-score" id="proof-verdict" aria-label="Assessment result">
+            <div class="score-top">
+              <div id="result-live" role="status" aria-atomic="true">
+                <span class="proof-label" id="proof-label">Possible level</span>
+                <strong id="proof-level"></strong>
+                <p id="proof-reason"></p>
+              </div>
+              <button type="button" id="score-toggle" aria-controls="score-body" aria-expanded="false">See why</button>
+            </div>
+            <div id="score-body">
+              <div class="score-main">
+                <h2 id="gap-title">What limits this result?</h2>
+                <div id="gap-list"></div>
+              </div>
+              <details class="review-checks" id="all-decisions">
+                <summary>Review all checks</summary>
+                <div id="decisions"></div>
+              </details>
+              <p class="score-note">The result shows which level the selected path could support. Other applicable requirements are assumed. <a href="#guide">See assumptions</a></p>
+            </div>
+          </aside>
+          <div id="assessment-groups" class="map-groups"></div>
+        </div>
+      </section>
+      <section class="guide proof-matrix-panel" id="ial-matrix" aria-labelledby="matrix-title" hidden>
+        <div class="sheet-heading">
+          <h2 id="matrix-title">Compare documents and sessions</h2>
+          <button type="button" id="matrix-toggle" aria-expanded="false" aria-controls="matrix-rows">Show all 15 combinations</button>
+        </div>
+        <p>Select a level to load a worked example. It replaces your selections and assumes the other checks pass.</p>
+        <div class="matrix-frame">
+          <table aria-labelledby="matrix-title" aria-describedby="matrix-note">
+            <colgroup><col></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup>
+            <thead>
+              <tr><th rowspan="2" scope="col">Documents</th><th colspan="2" scope="colgroup">Remote</th><th colspan="2" scope="colgroup">On-site</th></tr>
+              <tr><th scope="col">No agent</th><th scope="col">Live agent</th><th scope="col">No agent</th><th scope="col">Live agent</th></tr>
+            </thead>
+            <tbody id="matrix-rows"></tbody>
+          </table>
+        </div>
+        <p id="matrix-note">These examples assume qualifying documents, verified passport chips, validated core details including a government identifier, successful ownership and fraud checks, and a notice sent to a validated postal address. IAL3 also includes an attended on-site session, a retained biometric sample and supervised linking of the first sign-in method.</p>
+      </section>
+      <section class="guide sheet comparison" id="cheat-sheet" aria-labelledby="sheet-title" hidden>
+        <h2 id="sheet-title" class="screen-reader">Identity proofing cheat sheet</h2>
+        <div class="sheet-pick" role="group" aria-label="Choose a reference">
+          <button type="button" id="show-requirements" aria-pressed="true" aria-controls="requirements">By level</button>
+          <button type="button" id="show-documents" aria-pressed="false" aria-controls="id-examples">ID examples</button>
+          <button type="button" id="show-guide" aria-pressed="false" aria-controls="guide">Questions</button>
+        </div>
+        <section id="requirements" aria-labelledby="requirements-title">
+          <h3 id="requirements-title">Requirements by level</h3>
+          <p>Every applicable requirement must be met. Select a requirement to change it in the assessment.</p>
+          <div class="table-frame requirement-table">
+            <table role="table" aria-labelledby="requirements-title">
+              <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Requirement</th><th scope="col" role="columnheader">IAL1</th><th scope="col" role="columnheader">IAL2</th><th scope="col" role="columnheader">IAL3</th></tr></thead>
+              <tbody id="rows" role="rowgroup"></tbody>
+            </table>
+          </div>
+        </section>
+        <section id="id-examples" aria-labelledby="examples-title" hidden>
+          <h3 id="examples-title">What can each ID support?</h3>
+          <p>The grade depends on how an ID was issued and checked. The IAL applies to the whole process. “Try” loads a complete example.</p>
+          <div class="table-frame evidence-examples">
+            <table role="table" aria-label="Evidence examples and possible identity assurance">
+              <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Document or service</th><th scope="col" role="columnheader">Evidence</th><th scope="col" role="columnheader">Possible IAL</th><th scope="col" role="columnheader">What the service needs to check</th></tr></thead>
+              <tbody id="example-rows" role="rowgroup"></tbody>
+            </table>
+          </div>
+        </section>
+        <section id="guide" aria-labelledby="guide-title" hidden>
+          <h3 id="guide-title">Common questions</h3>
+          <div id="notes"></div>
+          <div class="related"><a href="../walkthrough/?case=no-ial">Try a sign-in with no IAL →</a></div>
+        </section>
+      </section>
+    </div>
+    <details class="source-drawer">
+      <summary>Standards and sources</summary>
+      <div class="sources"><strong>NIST SP 800-63A-4</strong><a href="https://pages.nist.gov/800-63-4/sp800-63a/evidence/">Evidence examples · Tables 4–6</a><a href="https://pages.nist.gov/800-63-4/sp800-63a/proofing/">Proofing process · Section 2</a><a href="https://pages.nist.gov/800-63-4/sp800-63a.html">Fraud, codes and notices · Sections 3.2, 3.8 and 3.10</a><a href="https://pages.nist.gov/800-63-4/sp800-63a/ial/">Levels · Section 4</a><a href="../overview/">Compare IAL, AAL and FAL</a></div>
+      <div class="sources"><strong>Passport checks</strong><a href="https://design.homeoffice.gov.uk/design-system/patterns/ask-users-for/passport-details/scan-chip">Reading a chip by phone</a><a href="https://www.icao.int/icao-pkd/epassport-validation-roadmap-tool-system-requirements">ICAO · Verifying signed data</a><a href="https://pages.nist.gov/800-63-4/sp800-63a/ial/">NIST · Kiosk requirements, section 4.3.8</a></div>
+    </details>
+  </main>
+  <footer class="shell"><span>For learning only. All examples run in this browser with fictional data.</span><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

@@ -29,17 +29,33 @@ jobs:
       - name: Test the assurance rules and check both targets
         run: |
           go test -race ./...
+          go test -tags offline ./...
           go vet ./...
           GOOS=js GOARCH=wasm go vet ./...
-          node --check web/app.js
       - name: Build and test the exact files for GitHub Pages
         run: |
-          mkdir -p "$RUNNER_TEMP/site"
-          cp web/{index.html,mark.svg,app.js,style.css} "$RUNNER_TEMP/site/"
-          GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o "$RUNNER_TEMP/site/lab.wasm" .
-          cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" "$RUNNER_TEMP/site/"
-          cp "$(go env GOROOT)/LICENSE" "$RUNNER_TEMP/site/go-LICENSE.txt"
-          node tests/site.cjs "$RUNNER_TEMP/site"
+          site="$RUNNER_TEMP/site"
+          mkdir -p "$site"
+          # Copy only published assets. Keep the existing AAL entry point at the project root.
+          cp web/{index.html,mark.svg,ial.svg,aal.svg,fal.svg} "$site/"
+          cp web/{assessment.js,assessment.css,authentication.css} "$site/"
+          cp web/{proofing.js,proofing.css,federation.js,federation.css,student.png} "$site/"
+          cp web/{style,site,walkthrough}.css "$site/"
+          cp web/{site,app,overview,configurator,exchange,walkthrough}.js "$site/"
+          for page in overview ial fal walkthrough; do
+            mkdir -p "$site/$page"
+            cp "web/$page/index.html" "$site/$page/"
+          done
+          GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o "$site/lab.wasm" .
+          cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" "$site/"
+          cp "$(go env GOROOT)/LICENSE" "$site/go-LICENSE.txt"
+          for script in "$site"/*.js; do node --check "$script"; done
+          node tests/site.cjs "$site"
+          node tests/exchange.cjs "$site"
+          node tests/proofing.cjs "$site"
+          node tests/guided-ui.cjs "$site"
+          node tools/offline.cjs "$RUNNER_TEMP/review.html"
+          node tests/offline.cjs "$RUNNER_TEMP/review.html" "$site"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
