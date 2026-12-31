@@ -5,7 +5,7 @@
 function reviewLab(startPage, models) {
   const host = document.getElementById("preview");
   const views = new Map();
-  const titles = {overview:"Overview", ial:"Identity proofing", aal:"Authentication", fal:"Federation", walkthrough:"Walkthrough"};
+  const titles = {overview:"Overview", ial:"Identity proofing", aal:"Authentication", fal:"Federation"};
   const base = "https://example.invalid/lab/";
 
   function resolve(href, page) {
@@ -14,7 +14,7 @@ function reviewLab(startPage, models) {
     const url = new URL(href, here);
     const target = url.pathname.split("/")[2] || "aal";
     const section = url.hash ? "/" + url.hash.slice(1) : "";
-    return "#lab/" + target + section + url.search;
+    return "#lab/" + target + section;
   }
 
   const offline = window.offlineLab = {
@@ -29,17 +29,15 @@ function reviewLab(startPage, models) {
   };
 
   function show(route) {
-    const match = /^#lab\/(overview|ial|aal|fal|walkthrough)(?:\/([a-z-]+))?(?:\?case=([a-z0-9-]+))?$/.exec(route);
+    const match = /^#lab\/(overview|ial|aal|fal)(?:\/([a-z-]+))?$/.exec(route);
     if (!match) return;
-    const [, page, section, scenario] = match;
+    const [, page, section] = match;
     const existing = views.get(page);
     const view = existing || document.createElement("div");
     const previous = offline.view;
     offline.view = view;
-    offline.scenario = scenario;
     document.title = titles[page] + " · Digital Identity Lab";
     document.body.dataset.page = page;
-    document.getElementById("walk-style").disabled = page !== "walkthrough";
     if (!existing) {
       view.append(document.getElementById("page-" + page).content.cloneNode(true));
       for (const img of view.querySelectorAll("img[data-portrait]")) img.src=document.getElementById("offline-portrait").src;
@@ -51,10 +49,6 @@ function reviewLab(startPage, models) {
     if (!existing) {
       startPage(page);
       views.set(page, view);
-    } else if (page === "walkthrough" && scenario && Federation.scenarios.some(item => item.id === scenario)) {
-      const picker = view.querySelector("#scenario");
-      picker.value = scenario;
-      picker.dispatchEvent(new Event("change"));
     }
     if (previous && previous !== view) {
       const title = view.querySelector("h1");

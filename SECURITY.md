@@ -7,8 +7,7 @@ The maintained version is the current `main` branch and its GitHub Pages deploym
 Digital Identity Lab evaluates fictional proofing, sign-in and federation scenarios in the browser. The preview server only serves static assets. The lab has no real user accounts, authentication service or protected resources. Its decisions have no authority outside the exercise.
 
 - Use only the supplied synthetic examples. Never enter or attach identity documents, biometrics, passwords, one-time codes, live tokens, private keys or client secrets.
-- The walkthrough creates fresh, in-memory Web Crypto keys and transaction state for each run. Its replay scenario simulates a previous receipt within that run. The page displays selected sample values and withholds authorization codes, verifier secrets and private key material.
-- The simulated provider and portal share a browser. Anyone controlling the page can change the result. Keep real provider integrations, tokens and server-side enforcement outside this static site.
+- Anyone controlling the browser can change the assessment results. Keep real provider integrations, tokens and server-side enforcement outside this static site.
 
 ## Reporting a vulnerability
 

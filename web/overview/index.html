@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; img-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
   <title>Overview · Digital Identity Lab</title>
-  <meta name="description" content="Explore NIST identity proofing, sign-in and federation levels, then inspect a sample OpenID Connect exchange.">
+  <meta name="description" content="Compare NIST assurance levels for identity proofing, authentication and federation. Explore the requirements and examples for each level.">
   <link rel="icon" href="../mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../site.css">
@@ -81,16 +81,9 @@
         </div>
       </article>
     </section>
-    <section class="journey" aria-labelledby="journey-heading">
-      <div class="journey-icon"><svg aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9h24l12 12v34H14zM38 9v12h12M22 26h10M22 33h7m-7 13v-5m7 5V36m7 10v-8"/><circle cx="48" cy="47" r="12" fill="#163e50"/><path d="m43 47 4 4 6-8"/></svg></div>
-      <div><span class="kicker">Interactive walkthrough</span><h2 id="journey-heading">Can you open Friday’s payout report?</h2>
-        <p>Follow a simulated OpenID Connect sign-in and see why a valid session can still leave the report locked.</p>
-      </div>
-      <a class="primary inverse" href="../walkthrough/">Start walkthrough</a>
-    </section>
     <section class="home-notes" aria-label="Using this lab">
-      <details><summary>How do the three levels fit together?</summary><p>Identity Assurance Level (IAL) describes proofing at enrolment. Authentication Assurance Level (AAL) describes the sign-in. Federation Assurance Level (FAL) describes the exchange when a portal relies on a separate identity provider. A direct sign-in has no FAL.</p><p>The levels have separate minimums for each task. There is no combined score. A portal can require a stronger federation exchange while keeping the original proofing and sign-in levels. It must still decide whether the account has permission. <a href="../walkthrough/?case=bound">See IAL2 and AAL2 with FAL3</a>.</p></details>
-      <details><summary>What if a level is missing?</summary><p>Without proofing, an account has no IAL. If a provider and its trust agreement supply no IAL or AAL, the portal cannot assume level 1. <a href="../walkthrough/?case=no-ial">Try a signed response with no IAL</a>.</p></details>
+      <details><summary>How do the three levels fit together?</summary><p>Identity Assurance Level (IAL) describes proofing at enrolment. Authentication Assurance Level (AAL) describes the sign-in. Federation Assurance Level (FAL) describes the exchange when a portal relies on a separate identity provider. A direct sign-in has no FAL.</p><p>The levels have separate minimums for each task. There is no combined score. A portal can require a stronger federation exchange while keeping the original proofing and sign-in levels. It must still decide whether the account has permission.</p></details>
+      <details><summary>What if a level is missing?</summary><p>Without proofing, an account has no IAL. If a provider and its trust agreement supply no IAL or AAL, the portal cannot assume level 1.</p></details>
       <details><summary>Can I use this as a compliance assessment?</summary><p>These examples illustrate selected NIST SP 800-63-4 requirements. Each lab explains its assumptions. An actual assessment also needs evidence about how the service manages risk, enrolment, authenticators, sessions, privacy and recovery.</p></details>
       <div class="sources"><strong>Read the standards</strong><a href="https://pages.nist.gov/800-63-4/sp800-63a.html">Identity proofing · 63A-4</a><a href="https://pages.nist.gov/800-63-4/sp800-63b.html">Authentication · 63B-4</a><a href="https://pages.nist.gov/800-63-4/sp800-63c.html">Federation · 63C-4</a></div>
     </section>

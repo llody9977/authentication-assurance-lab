@@ -9,8 +9,8 @@ const vm = require('node:vm');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
 const html = fs.readFileSync(process.argv[2], 'utf8');
-const inline = [...html.matchAll(/<(style|script)(?: id="walk-style")?>([\s\S]*?)<\/\1>/g)];
-assert.equal(inline.length, 3);
+const inline = [...html.matchAll(/<(style|script)>([\s\S]*?)<\/\1>/g)];
+assert.deepEqual(inline.map(m => m[1]), ['style', 'script']);
 for (const [, , text] of inline) {
   const hash = createHash('sha256').update(text).digest('base64');
   assert.ok(html.includes("'sha256-" + hash + "'"));
@@ -20,7 +20,7 @@ new vm.Script(source);
 assert.ok(!source.includes('?page='));
 const models = JSON.parse(source.match(/reviewLab\(startPage, (\{.*\})\);/)[1]);
 const templates = [...html.matchAll(/<template id="page-(\w+)">/g)].map(m => m[1]);
-assert.deepEqual(templates, ['overview','ial','aal','fal','walkthrough']);
+assert.deepEqual(templates, ['overview','ial','aal','fal']);
 
 function checkNavigation() {
   const pages = [];
@@ -36,7 +36,6 @@ function checkNavigation() {
     querySelector() {return {href:'data:image/svg+xml;base64,AA'}},
     getElementById(id) {
       if (id === 'preview') return host;
-      if (id === 'walk-style') return {};
       assert.ok(templates.includes(id.slice(5)));
       return {content:{cloneNode() {return {}}}};
     },
@@ -98,8 +97,6 @@ function checkNavigation() {
     while (frames.length) frames.shift()();
     assert.equal(destination,section);
   }
-  click('../walkthrough/?case=bound', 'walkthrough');
-  assert.equal(app.scenario, 'bound');
   click('../overview/', 'overview');
   click('../ial/', 'ial');
   assert.equal(host.view, first);
@@ -116,7 +113,7 @@ async function main() {
   const falClient = source.split("if(page === 'fal') {\n")[1].split("\n}\nif(['ial','fal'].includes(page))")[0];
   const falPage = html.match(/<template id="page-fal">([\s\S]*?)<\/template>/)[1];
   const assess = input => JSON.parse(preview.assessIAL(JSON.stringify(input)));
-  const controller = source.split("if(['ial','fal'].includes(page)) {\n")[1].split("\n}\nif(page === 'walkthrough')")[0];
+  const controller = source.split("if(['ial','fal'].includes(page)) {\n")[1].split("\n}\n}\nreviewLab(")[0];
   const shell=source.slice(source.indexOf('window.setupAssessment ='),source.indexOf('function startPage(page)'));
   const aalPage = html.match(/<template id="page-aal">([\s\S]*?)<\/template>/)[1];
   const aalClient=source.split("if(page === 'aal') {\n")[1].split("\n}\nif(page === 'ial')")[0];

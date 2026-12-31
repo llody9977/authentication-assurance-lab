@@ -11,4 +11,3 @@ for (const card of document.querySelectorAll(".dimension")) {
   }));
   card.querySelector("a").append(Lab.icon("arrow"));
 }
-document.querySelector(".journey a").append(Lab.icon("arrow"));

@@ -27,7 +27,7 @@ function testOverview() {
       return {kind,buttons,texts,querySelectorAll(query) {return query==='button'?buttons:texts;},querySelector(){return {append(){}};}};
     });
   assert.deepEqual(cards.map(c=>c.kind),['ial','aal','fal']);
-  const document={querySelectorAll(){return cards;},querySelector(){return {append(){}};}};
+  const document={querySelectorAll(selector){assert.equal(selector,'.dimension');return cards;}};
   require('node:vm').runInNewContext(read('overview.js'),{document,Lab:{icon(){}}});
   for (let n=0;n<27;n++) {
     const selection=cards.map((_,i)=>Math.floor(n / (3**i)) % 3);
@@ -40,18 +40,33 @@ function testOverview() {
   console.log('Passed all 27 overview combinations.');
 }
 
+function testNavigation(html, page, project) {
+  const {el} = require('./ui-fixture.cjs')('');
+  const nav = el('nav');
+  const document = {
+    body: {dataset:{page:html.match(/<body data-page="([a-z]+)">/)[1]}},
+    createElement:el, createElementNS:(_,tag)=>el(tag), addEventListener(){},
+    querySelector(selector) {assert.equal(selector, '#top nav'); return nav;}
+  };
+  require('node:vm').runInNewContext(read('site.js'), {document,window:{}});
+  const [brand,tabs,menu] = nav.children;
+  const href = a => new URL(a.getAttribute('href'),page).href;
+  const expected = ['overview/','ial/','','fal/'].map(path => project.href + path);
+  assert.equal(href(brand),expected[0]);
+  assert.deepEqual(tabs.children.map(href),expected);
+  assert.deepEqual(tabs.children.filter(a=>a.getAttribute('aria-current')==='page').map(href),[page.href]);
+  assert.deepEqual(menu.querySelectorAll('a').map(href),expected.slice(1).map(url=>url+'#cheat-sheet'));
+}
+
 function testPages() {
   const routes = {
     'index.html': ['wasm_exec.js', 'assessment.js', 'assessment.css', 'authentication.css', 'app.js', 'student.png'],
     'overview/index.html': ['overview.js', 'ial.svg', 'aal.svg', 'fal.svg'],
     'ial/index.html': ['wasm_exec.js', 'configurator.js', 'assessment.js', 'assessment.css', 'proofing.js', 'proofing.css', 'student.png'],
-    'fal/index.html': ['wasm_exec.js', 'configurator.js', 'assessment.js', 'assessment.css', 'federation.js', 'federation.css', 'student.png'],
-    'walkthrough/index.html': ['exchange.js', 'walkthrough.js', 'walkthrough.css']
+    'fal/index.html': ['wasm_exec.js', 'configurator.js', 'assessment.js', 'assessment.css', 'federation.js', 'federation.css', 'student.png']
   };
   // Resolve every relative reference under a project path, never the host root.
   const project = new URL('https://pages.example/lab/');
-  require(file('exchange.js'));
-  const scenarios = new Set(globalThis.Federation.scenarios.map(s => s.id));
   for (const [name, assets] of Object.entries(routes)) {
     const html = read(name);
     const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
@@ -63,15 +78,13 @@ function testPages() {
       assert.ok(html.includes('id="cheat-sheet"'), name + ' missing cheat sheet anchor');
     }
     const page = new URL(name, project);
+    testNavigation(html, new URL('.', page), project);
     const linked = new Set();
     for (const [, href] of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)) {
       if (href.startsWith('https://')) continue;
       const target = new URL(href, page);
       assert.ok(target.href.startsWith(project.href), name + ' links outside project at ' + href);
       const asset = target.pathname.slice(project.pathname.length) + (target.pathname.endsWith('/') ? 'index.html' : '');
-      if (asset === 'walkthrough/index.html' && target.searchParams.has('case')) {
-        assert.ok(scenarios.has(target.searchParams.get('case')), 'Unknown walkthrough scenario in ' + href);
-      }
       const stat = fs.statSync(file(asset));
       assert.ok(stat.isFile() && stat.size > 0, 'Missing or empty asset ' + asset);
       if (target.hash) assert.ok(read(asset).includes('id="'+target.hash.slice(1)+'"'),'Missing destination '+href);
