@@ -3,9 +3,9 @@
 [![Tests and Pages](https://github.com/llody9977/authentication-assurance-lab/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/llody9977/authentication-assurance-lab/actions/workflows/pages.yml?query=branch%3Amain)
 [![Security scan](https://github.com/llody9977/authentication-assurance-lab/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/llody9977/authentication-assurance-lab/actions/workflows/security.yml?query=branch%3Amain)
 
-Why can a valid sign-in still leave Friday’s payout report locked? Change one check at a time to explore identity proofing, authentication, federation and the final permission decision.
+Explore how NIST defines assurance for identity proofing, authentication and federation. Change one requirement at a time to see which level the selected controls can support.
 
-Start with the [overview](https://llody9977.github.io/authentication-assurance-lab/overview/) or open [identity proofing](https://llody9977.github.io/authentication-assurance-lab/ial/), [authentication](https://llody9977.github.io/authentication-assurance-lab/), [federation](https://llody9977.github.io/authentication-assurance-lab/fal/) or the [OpenID Connect walkthrough](https://llody9977.github.io/authentication-assurance-lab/walkthrough/). The [cheat sheet for 19 sign-in methods and signals](https://llody9977.github.io/authentication-assurance-lab/#cheat-sheet) keeps its original URL.
+Start with the [overview](https://llody9977.github.io/authentication-assurance-lab/overview/) or open [identity proofing](https://llody9977.github.io/authentication-assurance-lab/ial/), [authentication](https://llody9977.github.io/authentication-assurance-lab/) or [federation](https://llody9977.github.io/authentication-assurance-lab/fal/). The [cheat sheet for 19 sign-in methods and signals](https://llody9977.github.io/authentication-assurance-lab/#cheat-sheet) keeps its original URL.
 
 ## Run locally
 
@@ -17,7 +17,7 @@ node tools/preview.cjs
 
 Open the printed local address in a modern browser. Use the navigation or the paths below, relative to the project root. Stop the server with Ctrl+C. The preview serves static files. It requires no account, API key or external identity provider.
 
-For a single-file review, run `node tools/offline.cjs ../digital-identity-lab.html` with Go and Node.js on your PATH. Supply a new filename each time. The preview switches sections inside the same document and keeps your selections until you close or reload it. The builder generates compact lookup tables by running the Go rules for every combination of controls. This allows the file to work in viewers that restrict navigation or WebAssembly. The walkthrough still uses Web Crypto for each transaction. If a viewer blocks Web Crypto, open the file directly in a current version of Chrome or Edge. Only the external reading links need an internet connection.
+For a single-file review, run `node tools/offline.cjs ../digital-identity-lab.html` with Go and Node.js on your PATH. Supply a new filename each time. The preview switches sections inside the same document and keeps your selections until you close or reload it. The builder generates compact lookup tables by running the Go rules for every combination of controls. This allows the file to work in viewers that restrict navigation or WebAssembly. Only the external reading links need an internet connection.
 
 | Page | Path | What to try |
 |---|---|---|
@@ -25,7 +25,6 @@ For a single-file review, run `node tools/offline.cjs ../digital-identity-lab.ht
 | Identity Assurance Level (IAL) | `ial/` | Map your proofing process or change one of Alice’s worked examples. |
 | Authentication Assurance Level (AAL) | `./` | Swap an app code for an account PIN while keeping the password. |
 | Federation Assurance Level (FAL) | `fal/` | Compare a bearer assertion with a portal-bound authenticator. |
-| Walkthrough | `walkthrough/` | Follow the messages, checks and decision for the same report. |
 
 Each assurance page has its own comparison table at `ial/#cheat-sheet`, `#cheat-sheet` or `fal/#cheat-sheet`.
 
@@ -69,23 +68,6 @@ This lab assumes a returning user and treats unmet requirements as a rejection. 
 
 The hosted site runs the Go models in the browser through WebAssembly. The models illustrate selected NIST requirements and assume other applicable controls. They cannot certify a service, inspect a real device or verify a person’s identity.
 
-## Test the federation walkthrough
-
-Start at `walkthrough/?case=success`. The example portal requires IAL2, AAL2 and FAL2 plus permission to read payouts. Change the scenario and inspect the first failed check.
-
-| Scenario under `walkthrough/` | Expected result |
-|---|---|
-| `?case=audience` | The signature verifies. The token names payroll, so the portal rejects it. |
-| `?case=no-ial` | Neither the assertion nor the agreement supplies an IAL. The portal cannot assume IAL1. |
-| `?case=replay` | The portal recognises a previously accepted assertion ID before expiry. |
-| `?case=bound` | The portal checks the provider’s signal and verifies a fresh challenge response. The example reaches FAL3 while IAL and AAL stay at 2. |
-| `?case=key-fail` | The wrong key signs the challenge. No portal session starts. |
-| `?case=permission` | The portal creates a session but denies access to the report. |
-
-[The exchange model](web/exchange.js) uses Web Crypto to generate temporary keys, sign and verify synthetic messages, and compute an S256 challenge for Proof Key for Code Exchange (PKCE). It checks callback state, the signed nonce and replay records separately. Use localhost or HTTPS. Each run starts fresh.
-
-The provider, account, enrolment, sign-in and network exchange are simulated. The `demo_*` claims belong to this lab’s trust agreement. They have no universal OpenID Connect meaning. Method names in `amr` alone cannot determine an assurance level. The bound-key example verifies a challenge signature in software and assumes prior registration. It does not invoke WebAuthn or attest hardware.
-
 ## Automated checks
 
 To rebuild the browser assets and run the checks manually in a POSIX shell, use one Go installation for both the binary and its runtime.
@@ -99,7 +81,6 @@ GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o web/lab.wasm .
 cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" web/
 cp "$(go env GOROOT)/LICENSE" web/go-LICENSE.txt
 node tests/site.cjs web
-node tests/exchange.cjs web
 node tests/proofing.cjs web
 node tests/guided-ui.cjs web
 node tools/offline.cjs ../digital-identity-lab.html
@@ -130,7 +111,7 @@ On `main`, the **Security scan** badge also reflects the last check for open cod
 - [NIST SP 800-63A-4](https://pages.nist.gov/800-63-4/sp800-63a.html), sections 2.4–2.5 and 4.1–4.3, covers evidence, verification pathways and enrolment.
 - [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html) sections 2.1–2.4 define the levels. Sections 3.1.1–3.1.7 cover authenticators. See sections 3.2.3, 3.2.5, 3.2.7–3.2.10, 3.2.12–3.2.13, 4.1 and Appendix B for additional controls, binding and syncable keys.
 - [NIST SP 800-63C-4](https://pages.nist.gov/800-63-4/sp800-63c.html), sections 2.1–2.5, 3.11.1, 3.15–3.17, 4.9–4.11 and 9.7, covers assertion checks and bound authenticators.
-- [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation), sections 3.1 and 9, covers the code flow, ID token validation and client authentication. [RFC 10070, section 4](https://www.rfc-editor.org/rfc/rfc10070.html#section-4) updates the client assertion audience requirement. The portal addresses its client assertion to the authorization server’s issuer ID. The provider addresses the ID token to the portal’s client ID. See [RFC 7636, section 4](https://www.rfc-editor.org/rfc/rfc7636.html#section-4) for PKCE and [RFC 7515, sections 5.1–5.2](https://www.rfc-editor.org/rfc/rfc7515.html#section-5) for signing and verification.
+- [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation), sections 3.1 and 9, covers the code flow, ID token validation and client authentication.
 - [WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) sections 6.2.3, 7.2 and 14.3 cover local verification, relying party checks and biometrics.
 - [RFC 4226 section 5.3](https://www.rfc-editor.org/rfc/rfc4226.html#section-5.3) and [RFC 6238 section 4.2](https://www.rfc-editor.org/rfc/rfc6238.html#section-4.2) describe code calculation. These Informational RFCs do not assign assurance levels.
 - [FIPS 140-3](https://csrc.nist.gov/pubs/fips/140-3/final) describes cryptographic module security. A module certificate alone cannot establish an AAL.

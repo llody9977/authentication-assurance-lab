@@ -21,25 +21,13 @@
   };
   const paths = {
     arrow: "M4 12h16m-6-6 6 6-6 6",
-    back: "M20 12H4m6-6-6 6 6 6",
     check: "M5 12l4.5 4.5L19 7",
-    close: "m6 6 12 12M6 18 18 6",
     dash: "M5 12h14",
     chevron: "m6 9 6 6 6-6",
     book: "M12 6c-3-2-6-2.5-10-2v15q5-1.5 10 1.5 5-3 10-1.5V4q-5-1-10 2v14",
-    out: "M6 18 18 6M8 6h10v10",
-    trace: "M6 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm12 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM9 5h8a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 0 0 7h8",
     ial: "M2 4h20v16H2z M14 9h5m-5 5h4 M5 16q3-5 6 0M8 12a2.4 2.4 0 1 0 0-4.8A2.4 2.4 0 1 0 8 12Z",
     aal: "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3",
-    fal: "M3 5h18v14H3zM3 6l9 7 9-7",
-    rerun: "M20 6v5h-5M20 11a8 8 0 1 0-.9 5",
-    report: "M5 2h10l4 4v16H5z M14 2v5h5M9 17v-3m3 3v-6m3 6v-4",
-    user: "M12 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8ZM4 21v-2a8 6 0 0 1 16 0v2Z",
-    key: "M12 10a5.5 5.5 0 1 0 2 4h3v-3h3V8h2V5h-5z M7 16h.1",
-    server: "M3 3h18v7H3z M3 14h18v7H3zM7 6.5h.1M7 17.5h.1",
-    browser: "M2 4h20v16H2z M2 9h20M6 6.5h.1M9 6.5h.1",
-    code: "M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16",
-    info: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 16v-5m0-4v.1"
+    fal: "M3 5h18v14H3zM3 6l9 7 9-7"
   };
   const icon = name => {
     const ns = "http://www.w3.org/2000/svg";
@@ -69,8 +57,7 @@
   menu.append(summary, list);
   const items = [
     ["overview", "Overview"], ["ial", "IAL", "Identity proofing"],
-    ["aal", "AAL", "Authentication"], ["fal", "FAL", "Federation"],
-    ["walkthrough", "Walkthrough"]
+    ["aal", "AAL", "Authentication"], ["fal", "FAL", "Federation"]
   ];
   for (const [id, label, title] of items) {
     const url = base + (id === "aal" ? "" : id + "/");
@@ -103,5 +90,5 @@
     const result = await WebAssembly.instantiate(await response.arrayBuffer(), go.importObject);
     go.run(result.instance).then(onExit, onExit);
   }
-  window.Lab = {el, link, icon, loadModel, root, byId};
+  window.Lab = {el, icon, loadModel, root, byId};
 })();

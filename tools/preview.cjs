@@ -15,10 +15,10 @@ const types = {
   '.js':'text/javascript; charset=utf-8', '.svg':'image/svg+xml',
   '.txt':'text/plain; charset=utf-8', '.wasm':'application/wasm', '.png':'image/png'
 };
-const pages = new Set(['', 'overview/', 'ial/', 'fal/', 'walkthrough/']);
+const pages = new Set(['', 'overview/', 'ial/', 'fal/']);
 const assets = new Set([
-  'app.js','site.js','overview.js','configurator.js','exchange.js','walkthrough.js',
-  'style.css','site.css','walkthrough.css','ial.svg','aal.svg','fal.svg','mark.svg',
+  'app.js','site.js','overview.js','configurator.js',
+  'style.css','site.css','ial.svg','aal.svg','fal.svg','mark.svg',
   'wasm_exec.js','lab.wasm','go-LICENSE.txt','assessment.css','assessment.js','authentication.css',
   'proofing.css','proofing.js','federation.css','federation.js','student.png'
 ]);
